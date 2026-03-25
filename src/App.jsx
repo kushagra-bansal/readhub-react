@@ -1,18 +1,31 @@
 import { useEffect, useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 import { fetchArticles } from './services/api';
+import { checkAuthStatus } from './store/authSlice';
+import { setLocalPreferences, updateCloudPreferences } from './store/userSlice';
 
 function App() {
+  const dispatch = useDispatch();
   const [articles, setArticles] = useState([]);
   const [loading, setLoading] = useState(true);
+
+  // Get Auth and User state from Redux
+  const { isAuthenticated } = useSelector((state) => state.auth);
+  const { sources } = useSelector((state) => state.user);
 
   // Filter and Pagination State
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
-  const [source, setSource] = useState('');
+  const source = sources.length > 0 ? sources[0] : ''; // Map array to string for the API
 
   // Search State (input tracks typing, search triggers the API)
   const [searchInput, setSearchInput] = useState('');
   const [search, setSearch] = useState('');
+
+  // On initial app load, check for an HttpOnly cookie to see if we are logged in
+  useEffect(() => {
+    dispatch(checkAuthStatus());
+  }, [dispatch]);
 
   useEffect(() => {
     const loadArticles = async () => {
@@ -39,7 +52,14 @@ function App() {
 
   const handleSourceChange = (newSource) => {
     setPage(1); // Reset to first page on new filter
-    setSource(newSource);
+
+    const newSourcesArray = newSource ? [newSource] : []; // Convert to array for Redux
+
+    if (isAuthenticated) {
+      dispatch(updateCloudPreferences(newSourcesArray));
+    } else {
+      dispatch(setLocalPreferences(newSourcesArray));
+    }
   };
 
   return (
