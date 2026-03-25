@@ -1,5 +1,5 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
-import { api } from '../services/api';
+import { api, silentRefresh } from '../services/api';
 
 // Login thunk
 export const loginUser = createAsyncThunk(
@@ -18,11 +18,10 @@ export const loginUser = createAsyncThunk(
 // Register thunk
 export const registerUser = createAsyncThunk(
     'auth/registerUser',
-    async ({ email, password }, { dispatch, rejectWithValue }) => {
+    async ({ email, password }, { rejectWithValue }) => {
         try {
             const response = await api.post('/auth/register', { email, password });
-            dispatch(setCredentials({ accessToken: response.data.accessToken }));
-            return true;
+            return response.data.message; // Return success message
         } catch (error) {
             return rejectWithValue(error.response?.data?.message || 'Registration failed');
         }
@@ -43,7 +42,7 @@ export const checkAuthStatus = createAsyncThunk(
     'auth/checkStatus',
     async (_, { dispatch }) => {
         try {
-            const response = await api.post('/auth/refresh');
+            const response = await silentRefresh();
             dispatch(setCredentials({ accessToken: response.data.accessToken }));
             return true;
         } catch (error) {

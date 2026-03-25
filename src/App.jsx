@@ -36,6 +36,18 @@ function App() {
     }
   }, [isAuthenticated, dispatch]);
 
+  // Handle verification callback from the backend
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('verified') === 'true') {
+      alert('Email verified successfully! You can now log in.');
+      window.history.replaceState({}, document.title, window.location.pathname);
+    } else if (params.get('verified') === 'false') {
+      alert('Email verification failed. The link may be invalid or expired.');
+      window.history.replaceState({}, document.title, window.location.pathname);
+    }
+  }, []);
+
   useEffect(() => {
     const loadArticles = async () => {
       setLoading(true);

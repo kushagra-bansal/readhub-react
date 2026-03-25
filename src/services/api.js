@@ -13,6 +13,17 @@ export const injectStore = (_store) => {
     store = _store;
 };
 
+let refreshPromise = null;
+
+export const silentRefresh = async () => {
+    if (!refreshPromise) {
+        refreshPromise = axios.post(`${API_BASE_URL}/auth/refresh`, {}, { withCredentials: true }).finally(() => {
+            refreshPromise = null;
+        });
+    }
+    return refreshPromise;
+};
+
 // Request Interceptor: Attach Access Token to every request
 api.interceptors.request.use((config) => {
     if (store) {
@@ -34,7 +45,7 @@ api.interceptors.response.use(
         if (error.response?.status === 401 && !originalRequest._retry && originalRequest.url !== '/auth/refresh') {
             originalRequest._retry = true;
             try {
-                const response = await axios.post(`${API_BASE_URL}/auth/refresh`, {}, { withCredentials: true });
+                const response = await silentRefresh();
                 const newAccessToken = response.data.accessToken;
 
                 store.dispatch(setCredentials({ accessToken: newAccessToken }));
