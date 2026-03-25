@@ -1,6 +1,6 @@
-const FilterBar = ({ searchInput, setSearchInput, handleSearch, source, handleSourceChange }) => {
+const FilterBar = ({ searchInput, setSearchInput, handleSearch, source, handleSourceChange, darkMode }) => {
     const activeBtnStyle = { backgroundColor: '#2563eb', color: 'white', border: 'none', borderRadius: '20px', padding: '8px 16px', fontWeight: '600', cursor: 'pointer', fontSize: '14px', transition: 'all 0.2s' };
-    const inactiveBtnStyle = { backgroundColor: '#f1f5f9', color: '#475569', border: 'none', borderRadius: '20px', padding: '8px 16px', fontWeight: '500', cursor: 'pointer', fontSize: '14px', transition: 'all 0.2s' };
+    const inactiveBtnStyle = { backgroundColor: darkMode ? '#1e293b' : '#f1f5f9', color: darkMode ? '#cbd5e1' : '#475569', border: 'none', borderRadius: '20px', padding: '8px 16px', fontWeight: '500', cursor: 'pointer', fontSize: '14px', transition: 'all 0.2s' };
 
     return (
         <div style={{ marginBottom: '28px', display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'center' }}>
@@ -10,9 +10,9 @@ const FilterBar = ({ searchInput, setSearchInput, handleSearch, source, handleSo
                     placeholder="Search titles..."
                     value={searchInput}
                     onChange={(e) => setSearchInput(e.target.value)}
-                    style={{ padding: '10px 16px', borderRadius: '20px', border: '1px solid #cbd5e1', outline: 'none', fontSize: '14px', width: '220px', backgroundColor: '#f8fafc' }}
+                    style={{ padding: '10px 16px', borderRadius: '20px', border: darkMode ? '1px solid #334155' : '1px solid #cbd5e1', outline: 'none', fontSize: '14px', width: '220px', backgroundColor: darkMode ? '#0f172a' : '#f8fafc', color: darkMode ? '#f8fafc' : 'inherit' }}
                 />
-                <button type="submit" style={{ padding: '10px 16px', borderRadius: '20px', border: '1px solid #cbd5e1', backgroundColor: 'white', color: '#0f172a', fontWeight: '600', cursor: 'pointer' }}>Search</button>
+                <button type="submit" style={{ padding: '10px 16px', borderRadius: '20px', border: darkMode ? '1px solid #334155' : '1px solid #cbd5e1', backgroundColor: darkMode ? '#1e293b' : 'white', color: darkMode ? '#f8fafc' : '#0f172a', fontWeight: '600', cursor: 'pointer' }}>Search</button>
             </form>
 
             <button onClick={() => handleSourceChange('')} style={source === '' ? activeBtnStyle : inactiveBtnStyle}>All</button>

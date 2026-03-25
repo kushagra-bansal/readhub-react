@@ -16,6 +16,7 @@ function App() {
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
   const [view, setView] = useState('feed'); // 'feed' or 'bookmarks'
+  const [darkMode, setDarkMode] = useState(() => localStorage.getItem('theme') === 'dark');
 
   // Get Auth and User state from Redux
   const { isAuthenticated, isAuthLoading } = useSelector((state) => state.auth);
@@ -34,6 +35,13 @@ function App() {
   useEffect(() => {
     dispatch(checkAuthStatus());
   }, [dispatch]);
+
+  // Manage body background for Dark Mode
+  useEffect(() => {
+    document.body.style.backgroundColor = darkMode ? '#0f172a' : '#ffffff';
+    document.body.style.color = darkMode ? '#f8fafc' : '#0f172a';
+    localStorage.setItem('theme', darkMode ? 'dark' : 'light');
+  }, [darkMode]);
 
   // Sync cloud preferences seamlessly when user logs in
   useEffect(() => {
@@ -109,23 +117,26 @@ function App() {
   const displayedArticles = view === 'feed' ? articles : bookmarkedArticles;
 
   return (
-    <div style={{ maxWidth: '840px', margin: '40px auto', padding: '0 20px', fontFamily: 'system-ui, -apple-system, sans-serif', color: '#0f172a' }}>
+    <div style={{ maxWidth: '840px', margin: '40px auto', padding: '0 20px', fontFamily: 'system-ui, -apple-system, sans-serif', color: darkMode ? '#f8fafc' : '#0f172a' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '32px' }}>
-        <h1 style={{ margin: 0, fontSize: '28px', fontWeight: '800', letterSpacing: '-0.5px' }}>Readhub Feed</h1>
-        <div>
+        <h1 style={{ margin: 0, fontSize: '28px', fontWeight: '800', letterSpacing: '-0.5px' }}>Readhub</h1>
+        <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
+          <button onClick={() => setDarkMode(!darkMode)} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: '20px', padding: '4px' }}>
+            {darkMode ? '☀️' : '🌙'}
+          </button>
           {isAuthLoading ? null : isAuthenticated ? (
-            <button onClick={() => setIsLogoutModalOpen(true)} style={{ padding: '8px 16px', cursor: 'pointer', borderRadius: '20px', border: '1px solid #e2e8f0', backgroundColor: 'white', color: '#64748b', fontWeight: '600' }}>Logout</button>
+            <button onClick={() => setIsLogoutModalOpen(true)} style={{ padding: '8px 16px', cursor: 'pointer', borderRadius: '20px', border: darkMode ? '1px solid #334155' : '1px solid #e2e8f0', backgroundColor: darkMode ? '#1e293b' : 'white', color: darkMode ? '#cbd5e1' : '#64748b', fontWeight: '600' }}>Logout</button>
           ) : (
-            <button onClick={() => setIsAuthModalOpen(true)} style={{ padding: '10px 20px', backgroundColor: '#0f172a', color: 'white', border: 'none', borderRadius: '20px', cursor: 'pointer', fontWeight: '600' }}>Login / Register</button>
+            <button onClick={() => setIsAuthModalOpen(true)} style={{ padding: '10px 20px', backgroundColor: darkMode ? '#f8fafc' : '#0f172a', color: darkMode ? '#0f172a' : 'white', border: 'none', borderRadius: '20px', cursor: 'pointer', fontWeight: '600' }}>Login / Register</button>
           )}
         </div>
       </div>
 
       {/* Navigation Tabs */}
-      <div style={{ display: 'flex', gap: '24px', marginBottom: '24px', borderBottom: '1px solid #e2e8f0' }}>
-        <button onClick={() => setView('feed')} style={{ background: 'none', border: 'none', borderBottom: view === 'feed' ? '2px solid #2563eb' : '2px solid transparent', padding: '0 0 12px 0', fontSize: '16px', fontWeight: view === 'feed' ? '600' : '500', color: view === 'feed' ? '#2563eb' : '#64748b', cursor: 'pointer', transition: 'all 0.2s' }}>My Feed</button>
+      <div style={{ display: 'flex', gap: '24px', marginBottom: '24px', borderBottom: darkMode ? '1px solid #334155' : '1px solid #e2e8f0' }}>
+        <button onClick={() => setView('feed')} style={{ background: 'none', border: 'none', borderBottom: view === 'feed' ? '2px solid #2563eb' : '2px solid transparent', padding: '0 0 12px 0', fontSize: '16px', fontWeight: view === 'feed' ? '600' : '500', color: view === 'feed' ? (darkMode ? '#60a5fa' : '#2563eb') : (darkMode ? '#94a3b8' : '#64748b'), cursor: 'pointer', transition: 'all 0.2s' }}>My Feed</button>
         {isAuthenticated && (
-          <button onClick={() => setView('bookmarks')} style={{ background: 'none', border: 'none', borderBottom: view === 'bookmarks' ? '2px solid #2563eb' : '2px solid transparent', padding: '0 0 12px 0', fontSize: '16px', fontWeight: view === 'bookmarks' ? '600' : '500', color: view === 'bookmarks' ? '#2563eb' : '#64748b', cursor: 'pointer', transition: 'all 0.2s' }}>My Bookmarks</button>
+          <button onClick={() => setView('bookmarks')} style={{ background: 'none', border: 'none', borderBottom: view === 'bookmarks' ? '2px solid #2563eb' : '2px solid transparent', padding: '0 0 12px 0', fontSize: '16px', fontWeight: view === 'bookmarks' ? '600' : '500', color: view === 'bookmarks' ? (darkMode ? '#60a5fa' : '#2563eb') : (darkMode ? '#94a3b8' : '#64748b'), cursor: 'pointer', transition: 'all 0.2s' }}>My Bookmarks</button>
         )}
       </div>
 
@@ -137,6 +148,7 @@ function App() {
           handleSearch={handleSearch}
           source={source}
           handleSourceChange={handleSourceChange}
+          darkMode={darkMode}
         />
       )}
 
@@ -151,6 +163,7 @@ function App() {
               article={article}
               isBookmarked={bookmarkedIds.includes(article.articleId)}
               onBookmarkClick={handleBookmarkClick}
+              darkMode={darkMode}
             />
           ))}
         </div>
@@ -163,12 +176,13 @@ function App() {
           totalPages={totalPages}
           setPage={setPage}
           loading={loading}
+          darkMode={darkMode}
         />
       )}
 
-      {isAuthModalOpen && <AuthModal onClose={() => setIsAuthModalOpen(false)} />}
+      {isAuthModalOpen && <AuthModal onClose={() => setIsAuthModalOpen(false)} darkMode={darkMode} />}
 
-      <LogoutModal isOpen={isLogoutModalOpen} onClose={() => setIsLogoutModalOpen(false)} />
+      <LogoutModal isOpen={isLogoutModalOpen} onClose={() => setIsLogoutModalOpen(false)} darkMode={darkMode} />
     </div>
   );
 }

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { loginUser, registerUser } from '../store/authSlice';
 
-const AuthModal = ({ onClose }) => {
+const AuthModal = ({ onClose, darkMode }) => {
     const dispatch = useDispatch();
     const [isLogin, setIsLogin] = useState(true);
     const [email, setEmail] = useState('');
@@ -46,23 +46,23 @@ const AuthModal = ({ onClose }) => {
     };
 
     return (
-        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(15, 23, 42, 0.6)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 50 }}>
-            <div style={{ backgroundColor: 'white', padding: '32px', borderRadius: '16px', width: '100%', maxWidth: '360px', boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1)', fontFamily: 'system-ui, -apple-system, sans-serif' }}>
-                <h2 style={{ marginTop: 0, marginBottom: '24px', fontSize: '24px', color: '#0f172a' }}>{isLogin ? 'Welcome back' : 'Create an account'}</h2>
+        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: darkMode ? 'rgba(0, 0, 0, 0.7)' : 'rgba(15, 23, 42, 0.6)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 50 }}>
+            <div style={{ backgroundColor: darkMode ? '#1e293b' : 'white', padding: '32px', borderRadius: '16px', width: '100%', maxWidth: '360px', boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1)', fontFamily: 'system-ui, -apple-system, sans-serif' }}>
+                <h2 style={{ marginTop: 0, marginBottom: '24px', fontSize: '24px', color: darkMode ? '#f8fafc' : '#0f172a' }}>{isLogin ? 'Welcome back' : 'Create an account'}</h2>
                 {error && <p style={{ color: 'red', fontSize: '14px', marginBottom: '10px' }}>{error}</p>}
                 {successMsg && <p style={{ color: 'green', fontSize: '14px', marginBottom: '10px' }}>{successMsg}</p>}
 
                 <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-                    <input type="email" placeholder="Email address" value={email} onChange={e => setEmail(e.target.value)} required style={{ padding: '12px 16px', borderRadius: '8px', border: '1px solid #cbd5e1', backgroundColor: '#f8fafc', fontSize: '15px', outline: 'none' }} />
+                    <input type="email" placeholder="Email address" value={email} onChange={e => setEmail(e.target.value)} required style={{ padding: '12px 16px', borderRadius: '8px', border: darkMode ? '1px solid #334155' : '1px solid #cbd5e1', backgroundColor: darkMode ? '#0f172a' : '#f8fafc', color: darkMode ? '#f8fafc' : 'inherit', fontSize: '15px', outline: 'none' }} />
                     <div style={{ position: 'relative', display: 'flex', flexDirection: 'column' }}>
-                        <input type={showPassword ? "text" : "password"} placeholder="Password (min 6 characters)" value={password} onChange={e => setPassword(e.target.value)} required minLength={6} style={{ padding: '12px 16px', borderRadius: '8px', border: '1px solid #cbd5e1', backgroundColor: '#f8fafc', fontSize: '15px', width: '100%', boxSizing: 'border-box', outline: 'none' }} />
-                        <button type="button" onClick={() => setShowPassword(!showPassword)} style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', fontSize: '13px', fontWeight: '600', color: '#64748b', padding: 0 }}>
+                        <input type={showPassword ? "text" : "password"} placeholder="Password (min 6 characters)" value={password} onChange={e => setPassword(e.target.value)} required minLength={6} style={{ padding: '12px 16px', borderRadius: '8px', border: darkMode ? '1px solid #334155' : '1px solid #cbd5e1', backgroundColor: darkMode ? '#0f172a' : '#f8fafc', color: darkMode ? '#f8fafc' : 'inherit', fontSize: '15px', width: '100%', boxSizing: 'border-box', outline: 'none' }} />
+                        <button type="button" onClick={() => setShowPassword(!showPassword)} style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', fontSize: '13px', fontWeight: '600', color: darkMode ? '#94a3b8' : '#64748b', padding: 0 }}>
                             {showPassword ? 'Hide' : 'Show'}
                         </button>
                     </div>
                     {!isLogin && (
                         <div style={{ position: 'relative', display: 'flex', flexDirection: 'column' }}>
-                            <input type={showPassword ? "text" : "password"} placeholder="Confirm Password" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} required minLength={6} style={{ padding: '12px 16px', borderRadius: '8px', border: '1px solid #cbd5e1', backgroundColor: '#f8fafc', fontSize: '15px', width: '100%', boxSizing: 'border-box', outline: 'none' }} />
+                            <input type={showPassword ? "text" : "password"} placeholder="Confirm Password" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} required minLength={6} style={{ padding: '12px 16px', borderRadius: '8px', border: darkMode ? '1px solid #334155' : '1px solid #cbd5e1', backgroundColor: darkMode ? '#0f172a' : '#f8fafc', color: darkMode ? '#f8fafc' : 'inherit', fontSize: '15px', width: '100%', boxSizing: 'border-box', outline: 'none' }} />
                         </div>
                     )}
                     <button type="submit" disabled={loading} style={{ padding: '14px', backgroundColor: '#2563eb', color: 'white', border: 'none', borderRadius: '8px', cursor: 'pointer', fontWeight: '600', fontSize: '16px', marginTop: '8px', transition: 'background-color 0.2s' }}>
@@ -73,7 +73,7 @@ const AuthModal = ({ onClose }) => {
                 <button onClick={() => setIsLogin(!isLogin)} style={{ marginTop: '24px', background: 'none', border: 'none', color: '#2563eb', cursor: 'pointer', fontWeight: '500', width: '100%' }}>
                     {isLogin ? "Don't have an account? Register" : 'Already have an account? Login'}
                 </button>
-                <button onClick={onClose} style={{ marginTop: '12px', background: 'none', border: 'none', color: '#64748b', cursor: 'pointer', fontWeight: '500', width: '100%' }}>Cancel</button>
+                <button onClick={onClose} style={{ marginTop: '12px', background: 'none', border: 'none', color: darkMode ? '#94a3b8' : '#64748b', cursor: 'pointer', fontWeight: '500', width: '100%' }}>Cancel</button>
             </div>
         </div>
     );
