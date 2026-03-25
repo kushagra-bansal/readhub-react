@@ -19,6 +19,24 @@ export const updateCloudPreferences = createAsyncThunk(
     }
 );
 
+// Thunk to fetch user's bookmarks
+export const fetchBookmarks = createAsyncThunk(
+    'user/fetchBookmarks',
+    async () => {
+        const response = await api.get('/users/bookmarks');
+        return response.data.data; // Array of full article objects
+    }
+);
+
+// Thunk to toggle a bookmark
+export const toggleBookmark = createAsyncThunk(
+    'user/toggleBookmark',
+    async ({ article, action }) => {
+        await api.post('/users/bookmarks', { articleId: article.articleId, action });
+        return { article, action };
+    }
+);
+
 const loadLocalPreferences = () => {
     const localPrefs = localStorage.getItem('readhub_preferences');
     return localPrefs ? JSON.parse(localPrefs) : [];
@@ -28,7 +46,8 @@ const userSlice = createSlice({
     name: 'user',
     initialState: {
         sources: loadLocalPreferences(),
-        bookmarks: [],
+        bookmarkedArticles: [],
+        bookmarkedIds: [], // Array of IDs for quick UI checking (e.g., highlighting the star icon)
         status: 'idle',
     },
     reducers: {
@@ -46,6 +65,22 @@ const userSlice = createSlice({
         builder.addCase(updateCloudPreferences.fulfilled, (state, action) => {
             state.sources = action.payload;
             localStorage.setItem('readhub_preferences', JSON.stringify(action.payload));
+        });
+        builder.addCase(fetchBookmarks.fulfilled, (state, action) => {
+            state.bookmarkedArticles = action.payload;
+            state.bookmarkedIds = action.payload.map(article => article.articleId);
+        });
+        builder.addCase(toggleBookmark.fulfilled, (state, action) => {
+            const { article, action: toggleAction } = action.payload;
+            if (toggleAction === 'add') {
+                state.bookmarkedIds.push(article.articleId);
+                if (!state.bookmarkedArticles.find(a => a.articleId === article.articleId)) {
+                    state.bookmarkedArticles.unshift(article); // Optimistically add to top of bookmarks list
+                }
+            } else if (toggleAction === 'remove') {
+                state.bookmarkedIds = state.bookmarkedIds.filter(id => id !== article.articleId);
+                state.bookmarkedArticles = state.bookmarkedArticles.filter(a => a.articleId !== article.articleId);
+            }
         });
     }
 });
