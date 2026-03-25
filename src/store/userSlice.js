@@ -1,5 +1,6 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 import { api } from '../services/api';
+import { logout } from './authSlice';
 
 // Thunk to fetch preferences from cloud
 export const fetchCloudPreferences = createAsyncThunk(
@@ -81,6 +82,11 @@ const userSlice = createSlice({
                 state.bookmarkedIds = state.bookmarkedIds.filter(id => id !== article.articleId);
                 state.bookmarkedArticles = state.bookmarkedArticles.filter(a => a.articleId !== article.articleId);
             }
+        });
+        builder.addCase(logout, (state) => {
+            state.bookmarkedArticles = [];
+            state.bookmarkedIds = [];
+            state.sources = loadLocalPreferences(); // Revert back to local guest preferences
         });
     }
 });

@@ -4,12 +4,17 @@ import { fetchArticles } from './services/api';
 import { checkAuthStatus, logoutUser } from './store/authSlice';
 import { setLocalPreferences, updateCloudPreferences, fetchCloudPreferences, fetchBookmarks, toggleBookmark } from './store/userSlice';
 import AuthModal from './components/AuthModal';
+import ArticleCard from './components/ArticleCard';
+import FilterBar from './components/FilterBar';
+import LogoutModal from './components/LogoutModal';
+import Pagination from './components/Pagination';
 
 function App() {
   const dispatch = useDispatch();
   const [articles, setArticles] = useState([]);
   const [loading, setLoading] = useState(true);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
   const [view, setView] = useState('feed'); // 'feed' or 'bookmarks'
 
   // Get Auth and User state from Redux
@@ -37,6 +42,13 @@ function App() {
       dispatch(fetchBookmarks());
     }
   }, [isAuthenticated, dispatch]);
+
+  // Switch back to Feed view automatically if the user logs out while viewing bookmarks
+  useEffect(() => {
+    if (!isAuthenticated && view === 'bookmarks') {
+      setView('feed');
+    }
+  }, [isAuthenticated, view]);
 
   // Handle verification callback from the backend
   useEffect(() => {
@@ -102,7 +114,7 @@ function App() {
         <h1 style={{ margin: 0 }}>Content Aggregator Feed</h1>
         <div>
           {isAuthLoading ? null : isAuthenticated ? (
-            <button onClick={() => dispatch(logoutUser())} style={{ padding: '8px 16px', cursor: 'pointer', borderRadius: '4px', border: '1px solid #ccc' }}>Logout</button>
+            <button onClick={() => setIsLogoutModalOpen(true)} style={{ padding: '8px 16px', cursor: 'pointer', borderRadius: '4px', border: '1px solid #ccc' }}>Logout</button>
           ) : (
             <button onClick={() => setIsAuthModalOpen(true)} style={{ padding: '8px 16px', backgroundColor: '#0066cc', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' }}>Login / Register</button>
           )}
@@ -119,23 +131,13 @@ function App() {
 
       {/* Controls: Only show search and filters on Feed view */}
       {view === 'feed' && (
-        <div style={{ marginBottom: '20px', display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-          <form onSubmit={handleSearch} style={{ display: 'flex', gap: '5px' }}>
-            <input
-              type="text"
-              placeholder="Search titles..."
-              value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
-              style={{ padding: '8px', borderRadius: '4px', border: '1px solid #ccc' }}
-            />
-            <button type="submit" style={{ padding: '8px 12px' }}>Search</button>
-          </form>
-
-          <button onClick={() => handleSourceChange('')} style={{ fontWeight: source === '' ? 'bold' : 'normal' }}>All</button>
-          <button onClick={() => handleSourceChange('hackernews')} style={{ fontWeight: source === 'hackernews' ? 'bold' : 'normal' }}>Hacker News</button>
-          <button onClick={() => handleSourceChange('devto')} style={{ fontWeight: source === 'devto' ? 'bold' : 'normal' }}>Dev.to</button>
-          <button onClick={() => handleSourceChange('reddit')} style={{ fontWeight: source === 'reddit' ? 'bold' : 'normal' }}>Reddit</button>
-        </div>
+        <FilterBar
+          searchInput={searchInput}
+          setSearchInput={setSearchInput}
+          handleSearch={handleSearch}
+          source={source}
+          handleSourceChange={handleSourceChange}
+        />
       )}
 
       {loading && view === 'feed' ? (
@@ -144,48 +146,29 @@ function App() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
           {displayedArticles.length === 0 && <p>No articles found.</p>}
           {displayedArticles.map((article) => (
-            <div key={article.articleId} style={{ border: '1px solid #ccc', padding: '16px', borderRadius: '8px', display: 'flex', gap: '16px', alignItems: 'center' }}>
-              {article.thumbnailUrl && (
-                <img src={article.thumbnailUrl} alt="thumbnail" style={{ width: '80px', height: '80px', objectFit: 'cover', borderRadius: '4px', backgroundColor: '#f0f0f0' }} />
-              )}
-              <div style={{ flex: 1 }}>
-                <a href={article.url} target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'none', color: '#0066cc' }}>
-                  <h2 style={{ margin: '0 0 8px 0', fontSize: '18px' }}>{article.title}</h2>
-                </a>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '14px', color: '#555' }}>
-                  <div>
-                    <span>By {article.author}</span> • <span style={{ textTransform: 'capitalize', fontWeight: 'bold' }}>{article.source}</span>
-                  </div>
-                  <button onClick={() => handleBookmarkClick(article)} style={{ background: 'none', border: '1px solid #ccc', borderRadius: '4px', padding: '4px 8px', cursor: 'pointer' }}>
-                    {bookmarkedIds.includes(article.articleId) ? '★ Saved' : '☆ Save'}
-                  </button>
-                </div>
-              </div>
-            </div>
+            <ArticleCard
+              key={article.articleId}
+              article={article}
+              isBookmarked={bookmarkedIds.includes(article.articleId)}
+              onBookmarkClick={handleBookmarkClick}
+            />
           ))}
         </div>
       )}
 
       {/* Pagination Controls - Only show on Feed */}
       {view === 'feed' && (
-        <div style={{ marginTop: '20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <button
-            onClick={() => setPage(p => Math.max(1, p - 1))}
-            disabled={page === 1 || loading}
-          >
-            Previous
-          </button>
-          <span>Page {page} of {totalPages}</span>
-          <button
-            onClick={() => setPage(p => Math.min(totalPages, p + 1))}
-            disabled={page === totalPages || loading}
-          >
-            Next
-          </button>
-        </div>
+        <Pagination
+          page={page}
+          totalPages={totalPages}
+          setPage={setPage}
+          loading={loading}
+        />
       )}
 
       {isAuthModalOpen && <AuthModal onClose={() => setIsAuthModalOpen(false)} />}
+
+      <LogoutModal isOpen={isLogoutModalOpen} onClose={() => setIsLogoutModalOpen(false)} />
     </div>
   );
 }
