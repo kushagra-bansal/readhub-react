@@ -1,0 +1,99 @@
+/* Global resets */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+/* Visible focus styles for keyboard navigation */
+button:focus-visible,
+input:focus-visible,
+a:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+/* Screen reader only utility (used by FilterBar label) */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .app-container {
+    margin: 20px auto !important;
+    padding: 0 16px !important;
+  }
+
+  .app-header h1 {
+    font-size: 24px !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .app-container {
+    margin: 12px auto !important;
+    padding: 0 12px !important;
+  }
+
+  .app-header {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .filter-bar {
+    flex-direction: column;
+    align-items: stretch !important;
+  }
+
+  .filter-bar form {
+    width: 100%;
+  }
+
+  .filter-bar input[type="text"] {
+    width: 100% !important;
+    flex: 1;
+  }
+
+  .filter-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .article-card {
+    flex-direction: column !important;
+  }
+
+  .article-card img {
+    width: 100% !important;
+    height: 160px !important;
+  }
+
+  .article-meta {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 8px !important;
+  }
+
+  .modal-content {
+    margin: 16px;
+    max-width: none !important;
+    width: calc(100% - 32px) !important;
+  }
+
+  .pagination-nav {
+    gap: 8px;
+  }
+
+  .pagination-nav button {
+    padding: 6px 12px !important;
+    font-size: 13px !important;
+  }
+}

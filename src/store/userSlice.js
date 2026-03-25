@@ -83,6 +83,21 @@ const userSlice = createSlice({
                 state.bookmarkedArticles = state.bookmarkedArticles.filter(a => a.articleId !== article.articleId);
             }
         });
+        builder.addCase(toggleBookmark.rejected, (state, action) => {
+            // Rollback optimistic update on failure
+            const { article, action: toggleAction } = action.meta.arg;
+            if (toggleAction === 'add') {
+                // Was trying to add: remove it back
+                state.bookmarkedIds = state.bookmarkedIds.filter(id => id !== article.articleId);
+                state.bookmarkedArticles = state.bookmarkedArticles.filter(a => a.articleId !== article.articleId);
+            } else if (toggleAction === 'remove') {
+                // Was trying to remove: add it back
+                if (!state.bookmarkedIds.includes(article.articleId)) {
+                    state.bookmarkedIds.push(article.articleId);
+                    state.bookmarkedArticles.unshift(article);
+                }
+            }
+        });
         builder.addCase(logout, (state) => {
             state.bookmarkedArticles = [];
             state.bookmarkedIds = [];

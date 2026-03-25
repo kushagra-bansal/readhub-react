@@ -73,7 +73,6 @@ export const fetchArticles = async ({ page = 1, limit = 20, search = '', source 
         const response = await api.get(`/articles?${params.toString()}`);
         return response.data;
     } catch (error) {
-        console.error('Error fetching articles:', error);
         throw error;
     }
 };

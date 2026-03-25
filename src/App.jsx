@@ -13,6 +13,7 @@ function App() {
   const dispatch = useDispatch();
   const [articles, setArticles] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
   const [view, setView] = useState('feed'); // 'feed' or 'bookmarks'
@@ -73,12 +74,13 @@ function App() {
   useEffect(() => {
     const loadArticles = async () => {
       setLoading(true);
+      setError(null);
       try {
         const response = await fetchArticles({ page, limit: 10, search, source });
         setArticles(response.data);
         setTotalPages(response.pagination.totalPages || 1);
-      } catch (error) {
-        console.error('Failed to load articles');
+      } catch (err) {
+        setError('Failed to load articles. Please try again.');
       } finally {
         setLoading(false);
       }
@@ -117,11 +119,11 @@ function App() {
   const displayedArticles = view === 'feed' ? articles : bookmarkedArticles;
 
   return (
-    <div style={{ maxWidth: '840px', margin: '40px auto', padding: '0 20px', fontFamily: 'system-ui, -apple-system, sans-serif', color: darkMode ? '#f8fafc' : '#0f172a' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '32px' }}>
+    <div className="app-container" style={{ maxWidth: '840px', margin: '40px auto', padding: '0 20px', fontFamily: 'system-ui, -apple-system, sans-serif', color: darkMode ? '#f8fafc' : '#0f172a' }}>
+      <header className="app-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '32px' }}>
         <h1 style={{ margin: 0, fontSize: '28px', fontWeight: '800', letterSpacing: '-0.5px' }}>Readhub</h1>
         <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
-          <button onClick={() => setDarkMode(!darkMode)} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: '20px', padding: '4px' }}>
+          <button onClick={() => setDarkMode(!darkMode)} aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: '20px', padding: '4px' }}>
             {darkMode ? '☀️' : '🌙'}
           </button>
           {isAuthLoading ? null : isAuthenticated ? (
@@ -130,15 +132,15 @@ function App() {
             <button onClick={() => setIsAuthModalOpen(true)} style={{ padding: '10px 20px', backgroundColor: darkMode ? '#f8fafc' : '#0f172a', color: darkMode ? '#0f172a' : 'white', border: 'none', borderRadius: '20px', cursor: 'pointer', fontWeight: '600' }}>Login / Register</button>
           )}
         </div>
-      </div>
+      </header>
 
       {/* Navigation Tabs */}
-      <div style={{ display: 'flex', gap: '24px', marginBottom: '24px', borderBottom: darkMode ? '1px solid #334155' : '1px solid #e2e8f0' }}>
-        <button onClick={() => setView('feed')} style={{ background: 'none', border: 'none', borderBottom: view === 'feed' ? '2px solid #2563eb' : '2px solid transparent', padding: '0 0 12px 0', fontSize: '16px', fontWeight: view === 'feed' ? '600' : '500', color: view === 'feed' ? (darkMode ? '#60a5fa' : '#2563eb') : (darkMode ? '#94a3b8' : '#64748b'), cursor: 'pointer', transition: 'all 0.2s' }}>My Feed</button>
+      <nav aria-label="Feed navigation" style={{ display: 'flex', gap: '24px', marginBottom: '24px', borderBottom: darkMode ? '1px solid #334155' : '1px solid #e2e8f0' }}>
+        <button onClick={() => setView('feed')} aria-current={view === 'feed' ? 'page' : undefined} style={{ background: 'none', border: 'none', borderBottom: view === 'feed' ? '2px solid #2563eb' : '2px solid transparent', padding: '0 0 12px 0', fontSize: '16px', fontWeight: view === 'feed' ? '600' : '500', color: view === 'feed' ? (darkMode ? '#60a5fa' : '#2563eb') : (darkMode ? '#94a3b8' : '#64748b'), cursor: 'pointer', transition: 'all 0.2s' }}>My Feed</button>
         {isAuthenticated && (
-          <button onClick={() => setView('bookmarks')} style={{ background: 'none', border: 'none', borderBottom: view === 'bookmarks' ? '2px solid #2563eb' : '2px solid transparent', padding: '0 0 12px 0', fontSize: '16px', fontWeight: view === 'bookmarks' ? '600' : '500', color: view === 'bookmarks' ? (darkMode ? '#60a5fa' : '#2563eb') : (darkMode ? '#94a3b8' : '#64748b'), cursor: 'pointer', transition: 'all 0.2s' }}>My Bookmarks</button>
+          <button onClick={() => setView('bookmarks')} aria-current={view === 'bookmarks' ? 'page' : undefined} style={{ background: 'none', border: 'none', borderBottom: view === 'bookmarks' ? '2px solid #2563eb' : '2px solid transparent', padding: '0 0 12px 0', fontSize: '16px', fontWeight: view === 'bookmarks' ? '600' : '500', color: view === 'bookmarks' ? (darkMode ? '#60a5fa' : '#2563eb') : (darkMode ? '#94a3b8' : '#64748b'), cursor: 'pointer', transition: 'all 0.2s' }}>My Bookmarks</button>
         )}
-      </div>
+      </nav>
 
       {/* Controls: Only show search and filters on Feed view */}
       {view === 'feed' && (
@@ -152,22 +154,31 @@ function App() {
         />
       )}
 
-      {loading && view === 'feed' ? (
-        <p style={{ color: '#64748b', textAlign: 'center', padding: '40px 0' }}>Loading fresh content...</p>
-      ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-          {displayedArticles.length === 0 && <p style={{ color: '#64748b', textAlign: 'center', padding: '40px 0' }}>No articles found.</p>}
-          {displayedArticles.map((article) => (
-            <ArticleCard
-              key={article.articleId}
-              article={article}
-              isBookmarked={bookmarkedIds.includes(article.articleId)}
-              onBookmarkClick={handleBookmarkClick}
-              darkMode={darkMode}
-            />
-          ))}
+      {error && view === 'feed' && (
+        <div role="alert" style={{ textAlign: 'center', padding: '32px 0' }}>
+          <p style={{ color: '#ef4444', marginBottom: '12px' }}>{error}</p>
+          <button onClick={() => { setError(null); setLoading(true); fetchArticles({ page, limit: 10, search, source }).then(res => { setArticles(res.data); setTotalPages(res.pagination.totalPages || 1); }).catch(() => setError('Failed to load articles. Please try again.')).finally(() => setLoading(false)); }} style={{ padding: '8px 20px', borderRadius: '8px', border: 'none', backgroundColor: '#2563eb', color: 'white', fontWeight: '600', cursor: 'pointer' }}>Retry</button>
         </div>
       )}
+
+      <main aria-label={view === 'feed' ? 'Article feed' : 'Bookmarked articles'}>
+        {loading && view === 'feed' ? (
+          <p style={{ color: '#64748b', textAlign: 'center', padding: '40px 0' }}>Loading fresh content...</p>
+        ) : (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+            {displayedArticles.length === 0 && <p style={{ color: '#64748b', textAlign: 'center', padding: '40px 0' }}>No articles found.</p>}
+            {displayedArticles.map((article) => (
+              <ArticleCard
+                key={article.articleId}
+                article={article}
+                isBookmarked={bookmarkedIds.includes(article.articleId)}
+                onBookmarkClick={handleBookmarkClick}
+                darkMode={darkMode}
+              />
+            ))}
+          </div>
+        )}
+      </main>
 
       {/* Pagination Controls - Only show on Feed */}
       {view === 'feed' && (
