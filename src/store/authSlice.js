@@ -1,6 +1,43 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 import { api } from '../services/api';
 
+// Login thunk
+export const loginUser = createAsyncThunk(
+    'auth/loginUser',
+    async ({ email, password }, { dispatch, rejectWithValue }) => {
+        try {
+            const response = await api.post('/auth/login', { email, password });
+            dispatch(setCredentials({ accessToken: response.data.accessToken }));
+            return true;
+        } catch (error) {
+            return rejectWithValue(error.response?.data?.message || 'Login failed');
+        }
+    }
+);
+
+// Register thunk
+export const registerUser = createAsyncThunk(
+    'auth/registerUser',
+    async ({ email, password }, { dispatch, rejectWithValue }) => {
+        try {
+            const response = await api.post('/auth/register', { email, password });
+            dispatch(setCredentials({ accessToken: response.data.accessToken }));
+            return true;
+        } catch (error) {
+            return rejectWithValue(error.response?.data?.message || 'Registration failed');
+        }
+    }
+);
+
+// Logout thunk
+export const logoutUser = createAsyncThunk(
+    'auth/logoutUser',
+    async (_, { dispatch }) => {
+        await api.post('/auth/logout');
+        dispatch(logout());
+    }
+);
+
 // Silent refresh on initial app load
 export const checkAuthStatus = createAsyncThunk(
     'auth/checkStatus',

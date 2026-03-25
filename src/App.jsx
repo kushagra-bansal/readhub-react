@@ -1,16 +1,18 @@
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { fetchArticles } from './services/api';
-import { checkAuthStatus } from './store/authSlice';
-import { setLocalPreferences, updateCloudPreferences } from './store/userSlice';
+import { checkAuthStatus, logoutUser } from './store/authSlice';
+import { setLocalPreferences, updateCloudPreferences, fetchCloudPreferences } from './store/userSlice';
+import AuthModal from './components/AuthModal';
 
 function App() {
   const dispatch = useDispatch();
   const [articles, setArticles] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
 
   // Get Auth and User state from Redux
-  const { isAuthenticated } = useSelector((state) => state.auth);
+  const { isAuthenticated, isAuthLoading } = useSelector((state) => state.auth);
   const { sources } = useSelector((state) => state.user);
 
   // Filter and Pagination State
@@ -26,6 +28,13 @@ function App() {
   useEffect(() => {
     dispatch(checkAuthStatus());
   }, [dispatch]);
+
+  // Sync cloud preferences seamlessly when user logs in
+  useEffect(() => {
+    if (isAuthenticated) {
+      dispatch(fetchCloudPreferences());
+    }
+  }, [isAuthenticated, dispatch]);
 
   useEffect(() => {
     const loadArticles = async () => {
@@ -64,7 +73,16 @@ function App() {
 
   return (
     <div style={{ maxWidth: '800px', margin: '0 auto', padding: '20px', fontFamily: 'sans-serif' }}>
-      <h1>Content Aggregator Feed</h1>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+        <h1 style={{ margin: 0 }}>Content Aggregator Feed</h1>
+        <div>
+          {isAuthLoading ? null : isAuthenticated ? (
+            <button onClick={() => dispatch(logoutUser())} style={{ padding: '8px 16px', cursor: 'pointer', borderRadius: '4px', border: '1px solid #ccc' }}>Logout</button>
+          ) : (
+            <button onClick={() => setIsAuthModalOpen(true)} style={{ padding: '8px 16px', backgroundColor: '#0066cc', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' }}>Login / Register</button>
+          )}
+        </div>
+      </div>
 
       {/* Controls: Search and Filters */}
       <div style={{ marginBottom: '20px', display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
@@ -120,6 +138,8 @@ function App() {
           Next
         </button>
       </div>
+
+      {isAuthModalOpen && <AuthModal onClose={() => setIsAuthModalOpen(false)} />}
     </div>
   );
 }
