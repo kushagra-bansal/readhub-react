@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { useDispatch } from 'react-redux';
-import { loginUser, registerUser } from '../store/authSlice';
+import { loginUser, registerUser, resendVerification } from '../store/authSlice';
 
 const AuthModal = ({ onClose, darkMode }) => {
     const dispatch = useDispatch();
@@ -13,6 +13,8 @@ const AuthModal = ({ onClose, darkMode }) => {
     const [error, setError] = useState('');
     const [successMsg, setSuccessMsg] = useState('');
     const [loading, setLoading] = useState(false);
+    const [showResend, setShowResend] = useState(false);
+    const [resendEmail, setResendEmail] = useState('');
 
     // Focus trap and Escape key handler
     useEffect(() => {
@@ -45,6 +47,7 @@ const AuthModal = ({ onClose, darkMode }) => {
         e.preventDefault();
         setError('');
         setSuccessMsg('');
+        setShowResend(false);
         setLoading(true);
 
         if (!isLogin && password !== confirmPassword) {
@@ -58,9 +61,8 @@ const AuthModal = ({ onClose, darkMode }) => {
 
         if (action.fulfilled.match(resultAction)) {
             if (isLogin) {
-                onClose(); // Close modal on successful login
+                onClose();
             } else {
-                // Registration successful, show message and switch to login tab
                 setSuccessMsg(resultAction.payload);
                 setEmail('');
                 setPassword('');
@@ -68,7 +70,26 @@ const AuthModal = ({ onClose, darkMode }) => {
                 setIsLogin(true);
             }
         } else {
-            setError(resultAction.payload || 'Authentication failed');
+            const payload = resultAction.payload;
+            const errorMsg = payload?.message || payload || 'Authentication failed';
+            setError(errorMsg);
+            if (payload?.code === 'EMAIL_NOT_VERIFIED' || payload?.code === 'EMAIL_NOT_VERIFIED_EXPIRED') {
+                setShowResend(true);
+                setResendEmail(email);
+            }
+        }
+        setLoading(false);
+    };
+
+    const handleResend = async () => {
+        setLoading(true);
+        setError('');
+        const resultAction = await dispatch(resendVerification({ email: resendEmail }));
+        if (resendVerification.fulfilled.match(resultAction)) {
+            setSuccessMsg(resultAction.payload);
+            setShowResend(false);
+        } else {
+            setError(resultAction.payload || 'Failed to resend. Please try again.');
         }
         setLoading(false);
     };
@@ -77,7 +98,12 @@ const AuthModal = ({ onClose, darkMode }) => {
         <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: darkMode ? 'rgba(0, 0, 0, 0.7)' : 'rgba(15, 23, 42, 0.6)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 50 }} onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
             <div ref={modalRef} role="dialog" aria-modal="true" aria-labelledby="auth-modal-title" className="modal-content" style={{ backgroundColor: darkMode ? '#1e293b' : 'white', padding: '32px', borderRadius: '16px', width: '100%', maxWidth: '360px', boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1)', fontFamily: 'system-ui, -apple-system, sans-serif' }}>
                 <h2 id="auth-modal-title" style={{ marginTop: 0, marginBottom: '24px', fontSize: '24px', color: darkMode ? '#f8fafc' : '#0f172a' }}>{isLogin ? 'Welcome back' : 'Create an account'}</h2>
-                {error && <p role="alert" style={{ color: 'red', fontSize: '14px', marginBottom: '10px' }}>{error}</p>}
+                {error && <p role="alert" style={{ color: 'red', fontSize: '14px', marginBottom: '6px' }}>{error}</p>}
+                {showResend && (
+                    <button type="button" onClick={handleResend} disabled={loading} style={{ background: 'none', border: 'none', color: '#2563eb', cursor: 'pointer', fontSize: '13px', fontWeight: '600', padding: 0, marginBottom: '10px', textDecoration: 'underline' }}>
+                        Resend verification email
+                    </button>
+                )}
                 {successMsg && <p role="status" style={{ color: 'green', fontSize: '14px', marginBottom: '10px' }}>{successMsg}</p>}
 
                 <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>

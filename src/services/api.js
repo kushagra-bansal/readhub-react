@@ -42,7 +42,7 @@ api.interceptors.response.use(
         const originalRequest = error.config;
 
         // If error is 401, not a retry yet, and not the refresh endpoint itself
-        if (error.response?.status === 401 && !originalRequest._retry && originalRequest.url !== '/auth/refresh') {
+        if (error.response?.status === 401 && !originalRequest._retry && originalRequest.url !== '/auth/refresh' && originalRequest.headers?.Authorization) {
             originalRequest._retry = true;
             try {
                 const response = await silentRefresh();

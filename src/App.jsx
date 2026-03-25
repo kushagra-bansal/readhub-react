@@ -65,8 +65,11 @@ function App() {
     if (params.get('verified') === 'true') {
       alert('Email verified successfully! You can now log in.');
       window.history.replaceState({}, document.title, window.location.pathname);
+    } else if (params.get('verified') === 'expired') {
+      alert('This verification link has expired. Please log in and use the "Resend verification email" option to get a new link.');
+      window.history.replaceState({}, document.title, window.location.pathname);
     } else if (params.get('verified') === 'false') {
-      alert('Email verification failed. The link may be invalid or expired.');
+      alert('Email verification failed. The link may be invalid.');
       window.history.replaceState({}, document.title, window.location.pathname);
     }
   }, []);

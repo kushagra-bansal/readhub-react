@@ -10,7 +10,10 @@ export const loginUser = createAsyncThunk(
             dispatch(setCredentials({ accessToken: response.data.accessToken }));
             return true;
         } catch (error) {
-            return rejectWithValue(error.response?.data?.message || 'Login failed');
+            return rejectWithValue({
+                message: error.response?.data?.message || 'Login failed',
+                code: error.response?.data?.code || null,
+            });
         }
     }
 );
@@ -34,6 +37,19 @@ export const logoutUser = createAsyncThunk(
     async (_, { dispatch }) => {
         await api.post('/auth/logout');
         dispatch(logout());
+    }
+);
+
+// Resend verification email
+export const resendVerification = createAsyncThunk(
+    'auth/resendVerification',
+    async ({ email }, { rejectWithValue }) => {
+        try {
+            const response = await api.post('/auth/resend-verification', { email });
+            return response.data.message;
+        } catch (error) {
+            return rejectWithValue(error.response?.data?.message || 'Failed to resend verification email');
+        }
     }
 );
 
