@@ -109,23 +109,23 @@ function App() {
   const displayedArticles = view === 'feed' ? articles : bookmarkedArticles;
 
   return (
-    <div style={{ maxWidth: '800px', margin: '0 auto', padding: '20px', fontFamily: 'sans-serif' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
-        <h1 style={{ margin: 0 }}>Content Aggregator Feed</h1>
+    <div style={{ maxWidth: '840px', margin: '40px auto', padding: '0 20px', fontFamily: 'system-ui, -apple-system, sans-serif', color: '#0f172a' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '32px' }}>
+        <h1 style={{ margin: 0, fontSize: '28px', fontWeight: '800', letterSpacing: '-0.5px' }}>Readhub Feed</h1>
         <div>
           {isAuthLoading ? null : isAuthenticated ? (
-            <button onClick={() => setIsLogoutModalOpen(true)} style={{ padding: '8px 16px', cursor: 'pointer', borderRadius: '4px', border: '1px solid #ccc' }}>Logout</button>
+            <button onClick={() => setIsLogoutModalOpen(true)} style={{ padding: '8px 16px', cursor: 'pointer', borderRadius: '20px', border: '1px solid #e2e8f0', backgroundColor: 'white', color: '#64748b', fontWeight: '600' }}>Logout</button>
           ) : (
-            <button onClick={() => setIsAuthModalOpen(true)} style={{ padding: '8px 16px', backgroundColor: '#0066cc', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' }}>Login / Register</button>
+            <button onClick={() => setIsAuthModalOpen(true)} style={{ padding: '10px 20px', backgroundColor: '#0f172a', color: 'white', border: 'none', borderRadius: '20px', cursor: 'pointer', fontWeight: '600' }}>Login / Register</button>
           )}
         </div>
       </div>
 
       {/* Navigation Tabs */}
-      <div style={{ display: 'flex', gap: '15px', marginBottom: '20px', borderBottom: '1px solid #ccc', paddingBottom: '10px' }}>
-        <button onClick={() => setView('feed')} style={{ background: 'none', border: 'none', fontSize: '16px', fontWeight: view === 'feed' ? 'bold' : 'normal', color: view === 'feed' ? '#0066cc' : '#333', cursor: 'pointer' }}>My Feed</button>
+      <div style={{ display: 'flex', gap: '24px', marginBottom: '24px', borderBottom: '1px solid #e2e8f0' }}>
+        <button onClick={() => setView('feed')} style={{ background: 'none', border: 'none', borderBottom: view === 'feed' ? '2px solid #2563eb' : '2px solid transparent', padding: '0 0 12px 0', fontSize: '16px', fontWeight: view === 'feed' ? '600' : '500', color: view === 'feed' ? '#2563eb' : '#64748b', cursor: 'pointer', transition: 'all 0.2s' }}>My Feed</button>
         {isAuthenticated && (
-          <button onClick={() => setView('bookmarks')} style={{ background: 'none', border: 'none', fontSize: '16px', fontWeight: view === 'bookmarks' ? 'bold' : 'normal', color: view === 'bookmarks' ? '#0066cc' : '#333', cursor: 'pointer' }}>My Bookmarks</button>
+          <button onClick={() => setView('bookmarks')} style={{ background: 'none', border: 'none', borderBottom: view === 'bookmarks' ? '2px solid #2563eb' : '2px solid transparent', padding: '0 0 12px 0', fontSize: '16px', fontWeight: view === 'bookmarks' ? '600' : '500', color: view === 'bookmarks' ? '#2563eb' : '#64748b', cursor: 'pointer', transition: 'all 0.2s' }}>My Bookmarks</button>
         )}
       </div>
 
@@ -141,10 +141,10 @@ function App() {
       )}
 
       {loading && view === 'feed' ? (
-        <p>Loading articles...</p>
+        <p style={{ color: '#64748b', textAlign: 'center', padding: '40px 0' }}>Loading fresh content...</p>
       ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-          {displayedArticles.length === 0 && <p>No articles found.</p>}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+          {displayedArticles.length === 0 && <p style={{ color: '#64748b', textAlign: 'center', padding: '40px 0' }}>No articles found.</p>}
           {displayedArticles.map((article) => (
             <ArticleCard
               key={article.articleId}
